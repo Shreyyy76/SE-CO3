@@ -1,0 +1,9 @@
+services:
+  safety-app:
+    build: .
+    container_name: smart-safety-app
+    ports:
+      - "8000:8000"
+    environment:
+      APP_NAME: Smart Construction Safety Platform
+    restart: unless-stopped

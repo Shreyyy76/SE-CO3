@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Construction Safety Dashboard</title>
+  <style>
+    body { font-family: Arial, sans-serif; margin: 0; background: #f4f6f8; color: #222; }
+    header { background: #222; color: white; padding: 20px; }
+    .container { max-width: 1100px; margin: auto; padding: 20px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+    .card { background: white; padding: 20px; border-radius: 10px; box-shadow: 0 2px 8px #0001; }
+    .value { font-size: 32px; font-weight: bold; margin-top: 8px; }
+    .risk { border-left: 8px solid #f0ad4e; }
+    .alert { padding: 12px; margin: 8px 0; border-radius: 6px; background: #fff0f0; }
+    .critical { border-left: 6px solid #b00020; }
+    .high { border-left: 6px solid #e67e22; }
+    .medium { border-left: 6px solid #f1c40f; }
+    button { padding: 10px 16px; border: 0; border-radius: 6px; cursor: pointer; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="container">
+    <h1>Smart Construction Site Safety Monitoring</h1>
+    <p>Wearables • Cameras • IoT Sensors • Risk Prediction</p>
+  </div>
+</header>
+
+<div class="container">
+  <div class="grid">
+    <div class="card"><div>Temperature</div><div id="temperature" class="value">--</div></div>
+    <div class="card"><div>Gas Level</div><div id="gas" class="value">--</div></div>
+    <div class="card"><div>Workers Online</div><div id="workers" class="value">--</div></div>
+    <div class="card"><div>Equipment Active</div><div id="equipment" class="value">--</div></div>
+    <div class="card risk"><div>Accident Risk Score</div><div id="risk" class="value">--</div></div>
+  </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2>Live Safety Alerts</h2>
+    <div id="alerts">Loading...</div>
+    <button onclick="loadData()">Refresh Now</button>
+    <p id="time"></p>
+  </div>
+</div>
+
+<script>
+async function loadData() {
+  const response = await fetch('/api/site-data');
+  const data = await response.json();
+
+  document.getElementById('temperature').textContent = data.sensors.temperature_c + ' °C';
+  document.getElementById('gas').textContent = data.sensors.gas_level + ' %';
+  document.getElementById('workers').textContent = data.sensors.workers_online;
+  document.getElementById('equipment').textContent = data.sensors.equipment_active;
+  document.getElementById('risk').textContent = data.risk_score + ' / 100';
+  document.getElementById('time').textContent = 'Last update: ' + data.timestamp;
+
+  const box = document.getElementById('alerts');
+  if (data.alerts.length === 0) {
+    box.innerHTML = '<p>No unsafe conditions detected.</p>';
+  } else {
+    box.innerHTML = data.alerts.map(a =>
+      `<div class="alert ${a.level.toLowerCase()}"><b>${a.level}</b> — ${a.type}: ${a.message}</div>`
+    ).join('');
+  }
+}
+
+loadData();
+setInterval(loadData, 5000);
+</script>
+</body>
+</html>
